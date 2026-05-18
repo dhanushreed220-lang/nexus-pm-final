@@ -1,0 +1,224 @@
+"use client";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  User, Lock, Bell, Palette, Globe, CreditCard,
+  Building2, Users, Shield, Webhook, Key, ChevronRight,
+  Check, Zap,
+} from "lucide-react";
+import AppLayout from "@/components/layout/AppLayout";
+import Avatar from "@/components/ui/Avatar";
+import { CURRENT_USER } from "@/lib/data";
+import Image from "next/image";
+
+const NAV_ITEMS = [
+  { id: "profile", label: "Profile", icon: User },
+  { id: "security", label: "Security", icon: Lock },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "appearance", label: "Appearance", icon: Palette },
+  { id: "workspace", label: "Workspace", icon: Building2 },
+  { id: "team", label: "Team & Permissions", icon: Users },
+  { id: "billing", label: "Billing & Plan", icon: CreditCard },
+  { id: "integrations", label: "Integrations", icon: Webhook },
+  { id: "api", label: "API Keys", icon: Key },
+];
+
+const NOTIF_SETTINGS = [
+  { label: "Task assigned to you", desc: "When a task is assigned to your account", email: true, push: true, slack: false },
+  { label: "Project updates", desc: "Status changes and milestone completions", email: true, push: false, slack: true },
+  { label: "Comments & mentions", desc: "When someone mentions you or replies", email: false, push: true, slack: true },
+  { label: "Deadline reminders", desc: "24h and 1h before task deadlines", email: true, push: true, slack: false },
+  { label: "Team activity digest", desc: "Weekly summary of team performance", email: true, push: false, slack: false },
+  { label: "AI insights alerts", desc: "When AI detects risks or opportunities", email: false, push: true, slack: true },
+];
+
+export default function SettingsPage() {
+  const [activeSection, setActiveSection] = useState("profile");
+  const [saved, setSaved] = useState(false);
+
+  function handleSave() {
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  }
+
+  return (
+    <AppLayout title="Settings" subtitle="Manage your account and workspace">
+      <div className="flex gap-6">
+        {/* Sidebar nav */}
+        <motion.div
+          className="w-52 flex-shrink-0"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+        >
+          <div className="card p-2 space-y-0.5">
+            {NAV_ITEMS.map(item => (
+              <button
+                key={item.id}
+                onClick={() => setActiveSection(item.id)}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all ${
+                  activeSection === item.id
+                    ? "bg-brand-50 text-brand-700"
+                    : "text-gray-600 hover:bg-surface-50"
+                }`}
+              >
+                <item.icon size={14} className={activeSection === item.id ? "text-brand-500" : "text-gray-400"} />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Content */}
+        <motion.div
+          className="flex-1 min-w-0"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          {activeSection === "profile" && (
+            <div className="card p-6 space-y-6">
+              <div>
+                <h2 className="text-[15px] font-bold text-gray-900 mb-1">Profile Settings</h2>
+                <p className="text-[12px] text-gray-500">Update your personal information and preferences</p>
+              </div>
+              <div className="flex items-center gap-5 pb-5 border-b border-surface-100">
+                <Image src={CURRENT_USER.avatar} alt={CURRENT_USER.name} width={72} height={72} className="rounded-2xl border-2 border-surface-200" />
+                <div>
+                  <button className="btn btn-secondary text-[12px] py-1.5 mb-2">Change photo</button>
+                  <p className="text-[11px] text-gray-400">JPG, PNG or GIF. Max 2MB.</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {[
+                  { label: "First Name", value: "Alexandra" },
+                  { label: "Last Name", value: "Chen" },
+                  { label: "Email", value: CURRENT_USER.email },
+                  { label: "Job Title", value: CURRENT_USER.role },
+                  { label: "Department", value: CURRENT_USER.department },
+                  { label: "Location", value: "San Francisco, CA" },
+                ].map(field => (
+                  <div key={field.label}>
+                    <label className="block text-[12px] font-medium text-gray-700 mb-1.5">{field.label}</label>
+                    <input defaultValue={field.value} className="input text-[13px] py-2" />
+                  </div>
+                ))}
+              </div>
+              <div>
+                <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Bio</label>
+                <textarea className="input text-[13px] py-2 resize-none" rows={3} defaultValue="VP of Engineering at Nexus PM. Leading platform architecture and engineering excellence across 4 squads." />
+              </div>
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button className="btn btn-secondary text-[13px]">Cancel</button>
+                <button onClick={handleSave} className="btn btn-primary text-[13px]">
+                  {saved ? <><Check size={14} />Saved!</> : "Save Changes"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "notifications" && (
+            <div className="card p-6 space-y-5">
+              <div>
+                <h2 className="text-[15px] font-bold text-gray-900 mb-1">Notification Preferences</h2>
+                <p className="text-[12px] text-gray-500">Choose how and when you receive notifications</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr>
+                      <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wider py-2 w-1/2">Event</th>
+                      {["Email", "Push", "Slack"].map(h => (
+                        <th key={h} className="text-center text-[11px] font-semibold text-gray-400 uppercase tracking-wider py-2">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {NOTIF_SETTINGS.map((setting, i) => (
+                      <tr key={i} className="border-t border-surface-50">
+                        <td className="py-3 pr-4">
+                          <p className="text-[13px] font-semibold text-gray-800">{setting.label}</p>
+                          <p className="text-[11px] text-gray-400">{setting.desc}</p>
+                        </td>
+                        {["email", "push", "slack"].map(type => {
+                          const checked = setting[type as keyof typeof setting] as boolean;
+                          return (
+                            <td key={type} className="text-center py-3">
+                              <button className={`w-5 h-5 rounded border-2 flex items-center justify-center mx-auto transition-all ${
+                                checked ? "bg-brand-600 border-brand-600" : "border-surface-300 hover:border-brand-400"
+                              }`}>
+                                {checked && <Check size={11} className="text-white" />}
+                              </button>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex justify-end">
+                <button onClick={handleSave} className="btn btn-primary text-[13px]">
+                  {saved ? <><Check size={14} />Saved!</> : "Save Preferences"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "billing" && (
+            <div className="space-y-4">
+              {/* Current plan */}
+              <div className="card p-6">
+                <h2 className="text-[15px] font-bold text-gray-900 mb-4">Current Plan</h2>
+                <div className="flex items-center justify-between p-4 rounded-xl border-2 border-brand-200 bg-brand-50">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center">
+                      <Zap size={18} className="text-white" />
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-bold text-gray-900">Enterprise Plan</p>
+                      <p className="text-[12px] text-gray-500">Unlimited projects · Unlimited members · Priority support</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[20px] font-bold text-gray-900">$299<span className="text-[13px] text-gray-400 font-normal">/mo</span></p>
+                    <p className="text-[11px] text-gray-400">Billed annually</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-4 mt-5">
+                  {[
+                    { label: "Team Members", used: 8, max: "Unlimited" },
+                    { label: "Active Projects", used: 6, max: "Unlimited" },
+                    { label: "Storage Used", used: "58 GB", max: "1 TB" },
+                  ].map(item => (
+                    <div key={item.label} className="p-3 bg-surface-50 rounded-xl">
+                      <p className="text-[11px] text-gray-500">{item.label}</p>
+                      <p className="text-[16px] font-bold text-gray-900">{item.used}</p>
+                      <p className="text-[10px] text-gray-400">of {item.max}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {(activeSection !== "profile" && activeSection !== "notifications" && activeSection !== "billing") && (
+            <div className="card p-8 text-center">
+              <div className="w-12 h-12 rounded-xl bg-brand-50 flex items-center justify-center mx-auto mb-3">
+                {(() => {
+                  const item = NAV_ITEMS.find(n => n.id === activeSection);
+                  if (!item) return null;
+                  const Icon = item.icon;
+                  return <Icon size={20} className="text-brand-500" />;
+                })()}
+              </div>
+              <p className="text-[14px] font-semibold text-gray-800 mb-1">
+                {NAV_ITEMS.find(n => n.id === activeSection)?.label} Settings
+              </p>
+              <p className="text-[12px] text-gray-400">This section is coming soon. Check back for updates.</p>
+            </div>
+          )}
+        </motion.div>
+      </div>
+    </AppLayout>
+  );
+}
